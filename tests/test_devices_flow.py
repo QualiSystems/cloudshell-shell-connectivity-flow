@@ -259,12 +259,15 @@ def test_several_set_and_remove_actions_some_fails(connectivity_flow):
     - return 7 results - 2nd and 3rd set VLAN failed, 3rd remove VLAN failed
         the rest succeeded
     """
-    connectivity_flow.is_clear_success = [True, False, True, True] + [
-        True,
-        False,  # for rollback failed set VLAN
-    ]
-    connectivity_flow.is_remove_success = [True, True, False]
-    connectivity_flow.is_set_success = [True, False, False]
+    # actions are executed in parallel so results are set by VLAN ID, not by order
+    connectivity_flow.is_clear_success = {
+        "11": [True],
+        "12": [False],
+        "13": [True, True],
+        "14": [True, False],  # second one is for rollback failed set VLAN
+    }
+    connectivity_flow.is_remove_success = {"21": [True], "22": [True], "23": [False]}
+    connectivity_flow.is_set_success = {"11": [True], "13": [False], "14": [False]}
 
     set_ad1 = create_net_ad(set_vlan=True, vlan_id="11")
     set_ad2 = create_net_ad(set_vlan=True, vlan_id="12")
@@ -301,7 +304,12 @@ def test_several_set_and_remove_actions_some_fails(connectivity_flow):
         call.clear(set_action3, None),
         call.clear(set_action4, None),
     ]
-    assert connectivity_flow.manager.mock_calls == expected_calls
+    calls = connectivity_flow.manager.mock_calls
+    assert len(calls) == len(expected_calls)
+    # stages are sequential, order inside of the stage is not guaranteed
+    for start, end in ((0, 4), (4, 7), (7, 10), (10, 12)):
+        stage_calls, expected = calls[start:end], expected_calls[start:end]
+        assert all(c in stage_calls for c in expected)
 
     (
         set_resp1,
