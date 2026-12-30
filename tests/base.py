@@ -204,13 +204,10 @@ class TestConnectivityFlowHelper:
     def _generic_change_vlan_fn(
         self,
         fn_name: str,
-        is_success: bool | list[bool] | dict[str, list[bool]],
+        is_success: bool | list[bool],
         action: ConnectivityActionModel,
         target: Any,
     ) -> str:
-        if isinstance(is_success, dict):
-            # by VLAN ID, for actions that are executed in parallel
-            is_success = is_success[action.connection_params.vlan_id]
         if isinstance(is_success, list):
             is_success = is_success.pop(0)
 
