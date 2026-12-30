@@ -48,7 +48,9 @@ class VlanServiceModel(BaseModel):
     qnq: bool = Field(..., alias="QnQ")
     ctag: str = Field(..., alias="CTag")
     vlan_id: str = Field(..., alias="VLAN ID")
-    isolation_level: IsolationLevelEnum = Field(None, alias="Isolation Level")
+    isolation_level: IsolationLevelEnum = Field(  # type: ignore[assignment]
+        None, alias="Isolation Level"
+    )
     virtual_network: Optional[str] = Field("", alias="Virtual Network")
     promiscuous_mode: Optional[bool] = Field(None, alias="Promiscuous Mode")
     forged_transmits: Optional[bool] = Field(None, alias="Forged Transmits")

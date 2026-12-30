@@ -9,9 +9,9 @@ jobs:
   tox-ci:
     uses: QualiSystems/.github/.github/workflows/package-tox-py.yml@master
     with:
-      pre-commit-py-version: "3.9"
-      build-py-version: "3.9"
-      tests-py-version: "3.9"
+      pre-commit-py-version: "3.13"
+      build-py-version: "3.13"
+      tests-py-version: "3.13"
   pypi-deploy:
     needs: tox-ci
     uses: QualiSystems/.github/.github/workflows/package-github-release.yml@master
