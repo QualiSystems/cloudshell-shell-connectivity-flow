@@ -1,13 +1,24 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+
 import pytest
 
+from cloudshell.shell.flows.connectivity import abstrace_flow
 from cloudshell.shell.flows.connectivity.models.connectivity_model import (
     ConnectivityActionModel,
 )
 from cloudshell.shell.flows.connectivity.parse_request_service import (
     ParseConnectivityRequestService,
 )
+
+
+@pytest.fixture(autouse=True)
+def one_worker(monkeypatch):
+    """Run actions one by one, tests expect calls in the order of submission."""
+    executor = partial(ThreadPoolExecutor, max_workers=1)
+    monkeypatch.setattr(abstrace_flow, "ThreadPoolExecutor", executor)
 
 
 @pytest.fixture()
